@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sentence Splash</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap">
+<style>
+:root{--bg:#170b2e;--panel:#241347;--ink:#fff;--mute:#b9a9e0;--empty:#33205f;--line:#4a3290;--rad:14px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4efff;--panel:#fff;--ink:#22104a;--mute:#6a5a9a;--empty:#e3dafc;--line:#c9b8f5}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Rubik,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-weight:500;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.55em 1em;font-weight:800;background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffe600;outline-offset:2px}
+button.go{background:#7cff4f;color:#12301a}button.no{background:#ff2e93;color:#fff}
+input,select{font:inherit;width:100%;padding:.6em .8em;border-radius:10px;border:2px solid var(--line);background:var(--empty);color:var(--ink)}
+h1{font-weight:800;font-size:clamp(2rem,6vw,3.6rem);margin:0;transform:rotate(-2deg);letter-spacing:-.02em}
+.wrap{max-width:1200px;margin:0 auto;padding:12px}
+#setup{max-width:560px;margin:6vh auto;text-align:center}
+#setup .box{background:var(--panel);border-radius:var(--rad);padding:18px;margin-top:18px;text-align:left}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.dot{width:22px;height:22px;border-radius:50% 40% 55% 45%;flex:none}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.top h1{font-size:1.9rem}
+#clock{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+#clock.low{color:#ff2e93}
+.main{display:grid;grid-template-columns:1fr 280px;gap:12px}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+#map{position:relative;width:100%;aspect-ratio:13/13;background:var(--panel);border-radius:var(--rad);padding:6px}
+.t{position:absolute;width:calc(100%/13 - 4px);height:calc(100%/12 - 4px);margin:2px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;background:var(--empty);color:var(--ink);border-radius:30% 22% 28% 24%;transition:transform .15s,background .25s}
+.t:hover{transform:scale(1.12);z-index:2}
+.t b{font-size:clamp(.55rem,1.9vw,1.05rem)}
+.t i{font-style:normal;font-size:clamp(.38rem,1.15vw,.62rem);opacity:.85}
+.t.own{color:#120a26;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.t.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg)}60%{transform:scale(1.25)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.t.pop{animation:none}}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border-radius:var(--rad);padding:12px}
+.sc{display:flex;align-items:center;gap:8px;margin:6px 0}
+.sc span{flex:1}.sc strong{font-size:1.5rem}
+#log{font-size:.85rem;color:var(--mute);max-height:200px;overflow:auto;margin:0;padding-left:1.1em}
+#banner{background:#ffe600;color:#2b2000;border-radius:10px;padding:8px 12px;font-weight:800;margin-bottom:10px}
+.ov{position:fixed;inset:0;background:rgba(10,4,25,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9;overflow:auto}
+.md{background:var(--panel);border-radius:var(--rad);padding:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.md h2{margin:0 0 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{display:flex;align-items:center;gap:6px;border:3px solid transparent}
+.chip.sel{border-color:var(--ink)}
+.hint{font-size:.85rem;color:var(--mute);margin:6px 0}
+.hint.ok{color:#7cff4f}
+.ja{color:var(--mute);font-size:.9rem}
+ol.how{padding-left:1.2em;line-height:1.45}
+html,body{height:100%;overflow:hidden}
+body{min-height:0}
+.wrap{max-width:none;height:100%;overflow:auto;display:flex;flex-direction:column;padding:6px 8px}
+.wrap>*{flex:none}
+.wrap>.main{flex:1 1 0;min-height:0}
+.main{grid-template-columns:1fr minmax(170px,13vw);gap:8px}
+#mw{min-height:0;min-width:0;container-type:size;display:flex;align-items:center;justify-content:center}
+#map{flex:none;width:min(100cqw,calc(100cqh*13/12));height:calc(min(100cqw,calc(100cqh*13/12))*12/13);aspect-ratio:auto;container-type:inline-size}
+.t b{font-size:clamp(.6rem,2.15cqw,2.6rem);white-space:nowrap}
+.t i{font-size:clamp(.4rem,1.2cqw,1.4rem);white-space:nowrap}
+.top{margin-bottom:6px}
+.top h1{font-size:clamp(1.3rem,3.4vh,2.4rem)}
+#clock{font-size:clamp(1.4rem,4.6vh,3rem)}
+.side{min-height:0;overflow:auto;font-size:clamp(.8rem,1.9vh,1.2rem)}
+.sc strong{font-size:1.3em}
+#log{max-height:16vh}
+.hint{margin:3px 0}
+#setup{margin:2vh auto;width:100%}
+.md{max-width:min(760px,92vw);font-size:clamp(1rem,2.2vh,1.4rem)}
+@media(max-width:820px){.wrap>.main{flex:none;grid-template-columns:1fr}#mw{height:auto;aspect-ratio:13/12}.side{overflow:visible}}
+:root{--fc:#ffe600}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--fc:#b0006a}}
+.frame{display:flex;align-items:baseline;gap:.4em 1em;flex-wrap:wrap;background:var(--panel);border-radius:var(--rad);padding:6px 14px;margin:0 0 8px}
+.frame small{background:var(--line);border-radius:8px;padding:.1em .6em;font-weight:800}
+.fr{font-size:clamp(1.3rem,4.6vh,3.2rem);font-weight:800;color:var(--fc);line-height:1.25}
+.fe{color:var(--mute);font-size:clamp(.8rem,1.9vh,1.2rem)}
+.bl{display:inline-block;min-width:2.2em;border-bottom:.1em solid currentColor;margin:0 .15em}
+:root{--ok:#7cff4f}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--ok:#12801f}}
+.hint.ok,.gok{color:var(--ok)}
+#lt,#gr{line-height:1.35}
+#mw{overflow:auto;justify-content:flex-start;align-items:flex-start;--z:1}
+#map{margin:auto;width:calc(min(100cqw,calc(100cqh*13/12))*var(--z));height:calc(min(100cqw,calc(100cqh*13/12))*var(--z)*12/13)}
+.zm{display:flex;gap:6px;align-items:center}
+.zm button{min-width:2.4em;font-size:1.1em}
+#zl{font-weight:800;min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const P="Hokkaido|北海道|12|0;Aomori|青森|12|1;Akita|秋田|11|2;Iwate|岩手|12|2;Yamagata|山形|11|3;Miyagi|宮城|12|3;Niigata|新潟|10|4;Fukushima|福島|11|4;Ishikawa|石川|7|5;Toyama|富山|8|5;Nagano|長野|9|5;Gunma|群馬|10|5;Tochigi|栃木|11|5;Ibaraki|茨城|12|5;Fukui|福井|7|6;Gifu|岐阜|8|6;Yamanashi|山梨|9|6;Saitama|埼玉|10|6;Tokyo|東京|11|6;Chiba|千葉|12|6;Shimane|島根|3|7;Tottori|鳥取|4|7;Hyogo|兵庫|5|7;Kyoto|京都|6|7;Shiga|滋賀|7|7;Aichi|愛知|8|7;Shizuoka|静岡|9|7;Kanagawa|神奈川|10|7;Saga|佐賀|0|8;Fukuoka|福岡|1|8;Yamaguchi|山口|2|8;Hiroshima|広島|3|8;Okayama|岡山|4|8;Osaka|大阪|5|8;Nara|奈良|6|8;Mie|三重|7|8;Nagasaki|長崎|0|9;Kumamoto|熊本|1|9;Oita|大分|2|9;Ehime|愛媛|3|9;Kagawa|香川|4|9;Tokushima|徳島|5|9;Wakayama|和歌山|6|9;Kagoshima|鹿児島|1|10;Miyazaki|宮崎|2|10;Kochi|高知|4|10;Okinawa|沖縄|0|11".split(";").map(s=>{const a=s.split("|");return{en:a[0],ja:a[1],x:+a[2],y:+a[3]}});
+const COL=["#ff2e93","#7cff4f","#9b6bff","#ff8a1f","#21b8ff","#ffe600"];
+const DEF=["Pink","Green","Purple","Orange","Blue","Yellow"];
+const app=document.getElementById("app");
+const mk=(g,a)=>a.map(x=>({g,k:x[0],start:x[1],kw:x[2],ex:x[3]}));
+const PRE=[
+...mk('Junior high 1',[
+['I like…','I like ','like','I like skiing in Hokkaido.'],
+['I want to…','I want to ','want to','I want to eat takoyaki in Osaka.'],
+['I can…','I can ','can','I can swim in Okinawa.'],
+['X is / are…','{pref} is ','is','Hokkaido is big and cold.'],
+['X has…','{pref} has ','has','Aichi has a big castle.'],
+['There is / are…','There is ','there','There is a famous castle in Himeji.'],
+['You can…','In {pref}, you can ','can','In Nara, you can see deer.'],
+['A lot of / many','{pref} has a lot of ','a lot of','Nagano has a lot of mountains.'],
+['Next to / between','{pref} is next to ','next to','Tochigi is next to Gunma.'],
+['Let’s…','Let’s go to {pref} and ','let','Let’s go to Okinawa and swim!'],
+['Present continuous','I am ','am','I am eating ramen in Fukuoka.'],
+['Frequency (usually / often)','I usually ','','I often eat okonomiyaki in Hiroshima.'],
+['Because…','{pref} is popular because ','because','Kyoto is popular because it has old temples.'],
+['Simple present','People in {pref} ','','People in Nagano eat soba.']]),
+...mk('Junior high 2',[
+['To + verb','{pref} has ','to','Kyoto has temples to see. / Gunma has onsen to visit.'],
+['Past simple','Last summer, I went to {pref} and ','went','Last summer, I went to Nara and saw deer.'],
+['Past continuous','I was ','was','I was walking in Kyoto at noon.'],
+['Future: will','I will ','will','I will visit Hokkaido next winter.'],
+['Future: be going to','I am going to ','going to','I am going to visit Nagano.'],
+['Must / have to','You must ','must','You must try ramen in Fukuoka.'],
+['Should','You should ','should','You should visit Okinawa in summer.'],
+['Comparative','{pref} is ','than','Hokkaido is bigger than Okinawa.'],
+['Superlative','{pref} has the ','the','Hokkaido has the biggest snow festival.'],
+['Enjoy + -ing','People enjoy ','enjoy','People enjoy skiing in Nagano.'],
+['If / when','If you go to {pref}, you can ','if','If you go to Aomori, you can eat apples.'],
+['It is… to…','In {pref}, it is fun to ','it,to','In Hokkaido, it is fun to ski.'],
+['I think that…','I think that ','think','I think that Kyoto is beautiful.'],
+['Want someone to…','I want my friends to ','want,to','I want my friends to visit Okinawa.'],
+['How to…','I know how to ','how to','I know how to make okonomiyaki.'],
+['As … as','{pref} is as ','as','Osaka is as lively as Tokyo.'],
+['Would like to…','I would like to ','would like to','I would like to see Mt. Fuji.']]),
+...mk('Junior high 3',[
+['Present perfect: experience','I have been to {pref}. ','have','I have been to Nara. I have seen deer.'],
+['Present perfect: already / just','I have already ','have','I have already visited Kyoto.'],
+['Present perfect: for / since','I have lived in {pref} for ','have','I have lived in Aichi for ten years.'],
+['Passive: is / are + pp','','','Tea is grown in Shizuoka.'],
+['Passive: known for','{pref} is known for ','known for','Aomori is known for apples.'],
+['Relative: who','People who ','who','People who live in Hokkaido enjoy skiing.'],
+['Relative: that / which','{pref} has a festival that ','that','Aomori has a festival that many people love.'],
+['Called / named','{pref} has a festival called ','called','Kyoto has a festival called Gion Matsuri.'],
+['Make / let someone V','{pref} makes me ','makes','Okinawa makes me feel happy.'],
+['Indirect question','I know where ','know,where','I know where you can see monkeys in Nagano.'],
+['Reported speech','My friend said that ','said,that','My friend said that Okinawa is beautiful.'],
+['Used to…','I used to ','used to','I used to live in Aichi.'],
+['Both … and','Both ','both,and','Both Osaka and Kobe have great food.'],
+['Too … to','It is too ','too,to','It is too cold to swim in Hokkaido.'],
+['So … that','It was so ','so,that','It was so hot that I drank three cold teas.'],
+['Although…','Although ','although','Although it is cold, Hokkaido is fun in winter.'],
+['One of the…','{pref} is one of the ','one of the','Fukuoka is one of the best places for ramen.'],
+['Better than','I like ','better than','I like Kyoto better than Tokyo.'],
+['Looks / seems','{pref} looks ','looks','Okinawa looks like a paradise.']]),
+...mk('High school',[
+['Present perfect continuous','People in {pref} have been ','have been','People in Arita have been making pottery for 400 years.'],
+['Past perfect','Before I went to {pref}, I had ','had','Before I went to Nara, I had never seen a deer.'],
+['Future perfect','By next year, I will have ','will have','By next year, I will have visited Kyoto.'],
+['Second conditional','If I went to {pref}, I would ','if,would','If I went to Okinawa, I would swim every day.'],
+['Third conditional','If I had gone to {pref}, I would have ','if,had,would have','If I had gone to Kyoto, I would have seen the temples.'],
+['I wish… (subjunctive)','I wish I could ','wish','I wish I could ski in Hokkaido.'],
+['Should have / could have','I should have ','should,have','I should have visited Kyoto in autumn.'],
+['May / might (possibility)','{pref} might ','might','Aomori might have snow in March.'],
+['Passive with modal','','be','Cherry blossoms can be seen in Aomori.'],
+['Causative (have / get)','I had my ','had','I had my picture taken in Kyoto.'],
+['Relative adverb (where)','{pref} is a place where ','where','Nara is a place where deer walk freely.'],
+['Non-restrictive clause','{pref}, which ','which','Kyoto, which was the capital, has many temples.'],
+['Cleft: It is … that','It is {pref} that ','it,that','It is Kyoto that I want to visit most.'],
+['Not only … but also','{pref} is not only ','not only,but also','Kyoto is not only old but also beautiful.'],
+['Negative inversion','Never have I ','never,have','Never have I seen such a beautiful sea.'],
+['The more…, the more…','The more ','the,more','The more I walk in Kyoto, the more I love it.'],
+['Gerund as subject','Visiting {pref} is ','is','Skiing in Nagano is exciting.'],
+['Participle phrase','','','Walking along the beach, I saw dolphins.'],
+['Despite / in spite of','Despite ','despite','Despite the cold, many people visit Hokkaido.'],
+['While / whereas','While ','while','While Tokyo is crowded, Tottori is quiet.'],
+['Thanks to / due to','Thanks to ','thanks to','Thanks to its hot springs, Gunma is popular.'],
+['In order to…','People visit {pref} in order to ','in order to','People visit Nagano in order to ski.'],
+['Suggest that…','I suggest that you ','suggest,that','I suggest that you visit Okinawa in spring.'],
+['As if / as though','{pref} looks as if ','as if','Okinawa looks as if it were a summer island.'],
+['In my opinion…','In my opinion, ','opinion','In my opinion, Kyoto is the best for school trips.'],
+['Tag question','{pref} is beautiful, ','','Kyoto is beautiful, isn’t it?']]),
+...mk('Questions',[
+['What can you…?','What can you ','what,can','What can you eat in Osaka?'],
+['Where…?','Where ','where','Where can we see snow?'],
+['Why…?','Why ','why','Why is Kyoto so popular?'],
+['How…?','How ','how','How can we get to Hokkaido?'],
+['Which…?','Which ','which','Which is bigger, Osaka or Kyoto?'],
+['Do you…?','Do you ','do,you','Do you like skiing in Hokkaido?'],
+['Can you…?','Can you ','can,you','Can you see snow in Aomori?'],
+['Have you ever…?','Have you ever ','have,ever','Have you ever been to Nara?'],
+['How many / much…?','How many ','how many','How many temples are in Kyoto?'],
+['Would you like to…?','Would you like to ','would,like','Would you like to visit Okinawa?'],
+['Could you tell me…?','Could you tell me ','could,tell','Could you tell me how to get to Nara?']]),
+...mk('Free',[['Free (any sentence)','','','']])];
+const FR={'I like…':'I like ___ in (prefecture).','I want to…':'I want to ___ in (prefecture).','I can…':'I can ___ in (prefecture).','X is / are…':'(Prefecture) is ___.','X has…':'(Prefecture) has ___.','There is / are…':'There is / are ___ in (prefecture).','You can…':'In (prefecture), you can ___.','A lot of / many':'(Prefecture) has a lot of ___.','Next to / between':'(Prefecture) is next to ___.','Let’s…':'Let’s go to (prefecture) and ___.','Present continuous':'I am ___ing in (prefecture).','Frequency (usually / often)':'I usually / often / sometimes ___.','Because…':'(Prefecture) is popular because ___.','Simple present':'People in (prefecture) ___.',
+'To + verb':'(Prefecture) has ___ to ___.','Past simple':'I went to (prefecture) and ___ (past tense).','Past continuous':'I was ___ing in (prefecture).','Future: will':'I will ___ in (prefecture).','Future: be going to':'I am going to ___ in (prefecture).','Must / have to':'You must ___ in (prefecture).','Should':'You should ___ in (prefecture).','Comparative':'(Prefecture) is ___er / more ___ than ___.','Superlative':'(Prefecture) has the ___est / most ___ ___.','Enjoy + -ing':'People enjoy ___ing in (prefecture).','If / when':'If you go to (prefecture), you can ___.','It is… to…':'In (prefecture), it is ___ to ___.','I think that…':'I think that (prefecture) is ___.','Want someone to…':'I want my friends to ___ in (prefecture).','How to…':'I know how to ___.','As … as':'(Prefecture) is as ___ as ___.','Would like to…':'I would like to ___ in (prefecture).',
+'Present perfect: experience':'I have been to (prefecture). I have ___ (past participle).','Present perfect: already / just':'I have already / just ___ (past participle).','Present perfect: for / since':'I have ___ (past participle) for / since ___.','Passive: is / are + pp':'___ is / are ___ (past participle) in (prefecture).','Passive: known for':'(Prefecture) is known for ___.','Relative: who':'People who ___ ___.','Relative: that / which':'(Prefecture) has a ___ that / which ___.','Called / named':'(Prefecture) has a ___ called ___.','Make / let someone V':'(Prefecture) makes me ___.','Indirect question':'I know where / what / how ___.','Reported speech':'My friend said that ___.','Used to…':'I used to ___.','Both … and':'Both ___ and ___ ___.','Too … to':'It is too ___ to ___.','So … that':'It was so ___ that ___.','Although…':'Although ___, ___.','One of the…':'(Prefecture) is one of the ___est ___.','Better than':'I like ___ better than ___.','Looks / seems':'(Prefecture) looks / seems ___.',
+'Present perfect continuous':'___ have / has been ___ing for / since ___.','Past perfect':'Before ___, I had ___ (past participle).','Future perfect':'By ___, I will have ___ (past participle).','Second conditional':'If I ___ (past), I would ___.','Third conditional':'If I had ___ (past participle), I would have ___ (past participle).','I wish… (subjunctive)':'I wish I could ___.','Should have / could have':'I should / could have ___ (past participle).','May / might (possibility)':'___ may / might ___.','Passive with modal':'___ can / must be ___ (past participle).','Causative (have / get)':'I had / got my ___ ___ (past participle).','Relative adverb (where)':'(Prefecture) is a place where ___.','Non-restrictive clause':'(Prefecture), which ___, ___.','Cleft: It is … that':'It is ___ that ___.','Not only … but also':'___ is not only ___ but also ___.','Negative inversion':'Never have I ___ (past participle) ___.','The more…, the more…':'The more ___, the more ___.','Gerund as subject':'___ing ___ is ___.','Participle phrase':'___ing ___, I ___.','Despite / in spite of':'Despite ___, ___.','While / whereas':'While ___, ___.','Thanks to / due to':'Thanks to ___, ___.','In order to…':'___ in order to ___.','Suggest that…':'I suggest that you ___.','As if / as though':'___ looks as if ___.','In my opinion…':'In my opinion, ___.','Tag question':'___ is ___, isn’t it?',
+'What can you…?':'What can you ___ in (prefecture)?','Where…?':'Where ___?','Why…?':'Why ___?','How…?':'How ___?','Which…?':'Which ___, ___ or ___?','Do you…?':'Do you ___?','Can you…?':'Can you ___?','Have you ever…?':'Have you ever ___ (past participle)?','How many / much…?':'How many / much ___?','Would you like to…?':'Would you like to ___?','Could you tell me…?':'Could you tell me ___?','Free (any sentence)':'Any sentence about (prefecture).'};
+const FRM=t=>t.fr||FR[t.k]||((t.start||'').split('{pref}').join('(prefecture)')+'___.');
+const fh=(t,p)=>{let h=esc(FRM(t));if(p)h=h.split('(Prefecture)').join(esc(p.en)).split('(prefecture)').join(esc(p.en));return h.split('___').join('<span class="bl"></span>')};
+const PRE0=[{k:"To + verb",start:"{pref} has ",kw:"to",ex:"Kyoto has temples to see. / Gunma has onsen to visit."},{k:"I want to…",start:"I want to ",kw:"want to",ex:"I want to eat takoyaki in Osaka."},{k:"You can…",start:"In {pref}, you can ",kw:"can",ex:"In Nara, you can see deer."},{k:"There is / are…",start:"There is ",kw:"there",ex:"There is a famous castle in Himeji."},{k:"Free (any sentence)",start:"",kw:"",ex:""}];
+const PAT=()=>S.pat||PRE.find(r=>r.k==="To + verb");
+const st=p=>PAT().start.split("{pref}").join(p.en);
+const okS=(v,p)=>{const w=(PAT().kw||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean),l=v.toLowerCase();return v.trim().length>st(p).trim().length+2&&w.every(x=>new RegExp("(^|\\W)"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\W|$)").test(l))};
+const patFields=()=>{const t=PAT(),hit=PRE.some(r=>r.k===t.k);return `<div class="row"><select id="ps" aria-label="Preset patterns">${[...new Set(PRE.map(r=>r.g))].map(g=>`<optgroup label="${g}">${PRE.map((r,i)=>r.g===g?`<option value="${i}"${r.k===t.k?" selected":""}>${r.k}</option>`:"").join("")}</optgroup>`).join("")}<option value="c"${hit?"":" selected"}>Custom</option></select></div>
+<div class="hint">Pattern name (shown to everyone)</div><input id="pk" value="${esc(t.k)}">
+<div class="hint">Pattern frame shown to students (___ = blank)</div><input id="pfr" value="${esc(t.fr||FR[t.k]||"")}">
+<div class="hint">Example sentence (optional)</div><input id="pex" value="${esc(t.ex)}">`};
+const readPat=()=>({k:$("#pk").value.trim()||"Custom",start:"",kw:"",ex:$("#pex").value,fr:$("#pfr").value});
+const bindPS=()=>$("#ps").onchange=e=>{const r=e.target.value==="c"?{k:"Custom",start:"{pref} ",kw:"",ex:""}:PRE[+e.target.value];$("#pk").value=r.k;$("#pfr").value=FR[r.k]||"";$("#pex").value=r.ex};
+function patModal(){open(`<h2>Sentence pattern</h2><div class="hint">Change it any time, for example for a new round. Prefectures already claimed stay as they are.</div>${patFields()}<div class="row"><button class="go" id="sv">Save</button><button id="cx">Cancel</button></div>`);bindPS();$("#sv").onclick=()=>{S.pat=readPat();ev("Sentence pattern: "+S.pat.k);close();save();render()};$("#cx").onclick=close}
+let S=load()||{phase:"setup",n:3,names:[...DEF],mins:15};
+let tick=null,modal=null,last=-1;
+function load(){try{return JSON.parse(localStorage.getItem("turf-v1"))}catch(e){return null}}
+function save(){try{localStorage.setItem("turf-v1",JSON.stringify(S))}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const cnt=i=>S.owner.filter(o=>o===i).length;
+
+function render(){
+ if(S.phase==="setup")return setup();
+ S.round=S.round||1;S.went=S.went||[];S.hands=S.hands||[];
+ const full=S.owner.every(o=>o>=0);
+ const ranked=S.teams.map((t,i)=>({t,i,c:cnt(i)})).sort((a,b)=>b.c-a.c);
+ app.innerHTML=`<div class="top"><h1>Sentence Splash</h1><div id="clock" class="${S.left<=60?"low":""}">${fmt(S.left)}</div>
+ <div class="row"><button id="pz">${S.running?"Pause":"Resume"}</button><button id="hw">How to play</button><button id="pt">Sentence pattern</button><button id="fs"></button><span class="zm"><button id="zo" aria-label="Zoom out">−</button><span id="zl"></span><button id="zi" aria-label="Zoom in">+</button></span><button class="no" id="end">End game</button></div></div>
+ ${full?'<div id="banner">All 47 prefectures are taken! Every team must challenge another team now. 全チーム、他のチームに挑戦しよう！</div>':""}
+ ${!S.running&&S.phase==="play"?'<div id="banner">Paused. Press Resume to keep playing.</div>':""}
+ <div class="frame"><small>${esc(PAT().k)}</small><div class="fr">${fh(PAT())}</div>${PAT().ex?`<div class="fe">Example: ${esc(PAT().ex)}</div>`:""}</div>
+ <div class="main"><div id="mw"><div id="map"></div></div><div class="side">
+ <div class="card"><b>Score</b>${ranked.map(r=>`<div class="sc"><i class="dot" style="background:${r.t.c}"></i><span>${esc(r.t.n)}</span><strong>${r.c}</strong></div>`).join("")}</div>
+ </div></div>`;
+ const m=$("#map");
+ P.forEach((p,i)=>{const o=S.owner[i],b=document.createElement("button");
+  b.className="t"+(o>=0?" own":"")+(i===last?" pop":"");
+  b.style.left=p.x/13*100+"%";b.style.top=p.y/12*100+"%";
+  if(o>=0)b.style.background=S.teams[o].c;
+  b.title=S.sent[i]||p.en;b.setAttribute("aria-label",p.en+(o>=0?", owned by "+S.teams[o].n:", free"));
+  b.innerHTML=`<b>${p.ja}</b><i>${p.en}</i>`;b.onclick=()=>pick(i);m.appendChild(b)});
+ $("#pz").onclick=()=>{S.running=!S.running;save();render()};
+ $("#hw").onclick=()=>how();$("#pt").onclick=patModal;fsBind();zmBind();zmBind();
+ 
+ $("#end").onclick=()=>{open(`<h2>End the game now?</h2><div class="hint">The winner will be shown right away.</div><div class="row"><button class="no" id="y">End game</button><button id="n">Keep playing</button></div>`);$("#y").onclick=finish;$("#n").onclick=close};
+ last=-1;
+}
+function setup(){
+ app.innerHTML=`<div id="setup"><h1>Sentence Splash</h1><div>Claim Japan with your team!</div>
+ <div class="box"><b>Teams</b><div class="chips" id="nn">${[2,3,4,5,6].map(n=>`<button class="${n===S.n?"go":""}" data-n="${n}">${n}</button>`).join("")}</div>
+ ${Array.from({length:S.n},(_,i)=>`<div class="row"><i class="dot" style="background:${COL[i]}"></i><input data-i="${i}" value="${esc(S.names[i]||DEF[i])}" aria-label="Team ${i+1} name"></div>`).join("")}
+ <b>Sentence pattern</b>${patFields()}
+ <div class="row"><label for="mn">Minutes</label><input id="mn" type="number" min="1" max="60" value="${S.mins}" style="width:5em"></div>
+ <button class="go" id="st" style="width:100%;margin-top:8px">Start game</button><button id="hw" style="width:100%;margin-top:8px">How to play</button><button id="fs" style="width:100%;margin-top:8px"></button></div></div>`;
+ document.querySelectorAll("#nn button").forEach(b=>b.onclick=()=>{keep();S.n=+b.dataset.n;setup()});
+ $("#hw").onclick=how;bindPS();fsBind();
+ $("#st").onclick=()=>{keep();S={phase:"play",running:true,teams:S.names.slice(0,S.n).map((n,i)=>({n:n.trim()||DEF[i],c:COL[i]})),names:S.names,pat:S.pat,n:S.n,mins:S.mins,round:1,went:[],hands:[],left:S.mins*60,owner:P.map(()=>-1),sent:{},log:[]};save();render();run()};
+}
+const FSE=document.documentElement;
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsLabel(){const b=$("#fs");if(!b)return;if(!(FSE.requestFullscreen||FSE.webkitRequestFullscreen)){b.style.display="none";return}b.textContent=fsOn()?"Exit full screen":"Full screen"}
+function fsBind(){const b=$("#fs");if(!b)return;fsLabel();b.onclick=()=>{try{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(FSE.requestFullscreen||FSE.webkitRequestFullscreen).call(FSE)}}catch(e){}}}
+document.addEventListener("fullscreenchange",fsLabel);document.addEventListener("webkitfullscreenchange",fsLabel);
+let ZM=1;const ZS=[1,1.25,1.5,2,2.5,3];
+function zmApply(keepView){const w=$("#mw");if(!w)return;let fx=.5,fy=.5;if(keepView&&w.scrollWidth>w.clientWidth)fx=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth;if(keepView&&w.scrollHeight>w.clientHeight)fy=(w.scrollTop+w.clientHeight/2)/w.scrollHeight;
+ w.style.setProperty("--z",ZM);const l=$("#zl");if(l)l.textContent=Math.round(ZM*100)+"%";
+ const o=$("#zo"),i=$("#zi");if(o)o.disabled=ZM<=ZS[0];if(i)i.disabled=ZM>=ZS[ZS.length-1];
+ w.scrollLeft=fx*w.scrollWidth-w.clientWidth/2;w.scrollTop=fy*w.scrollHeight-w.clientHeight/2}
+function zmBind(){if(!$("#zo"))return;zmApply(false);
+ $("#zo").onclick=()=>{const k=ZS.indexOf(ZM);if(k>0){ZM=ZS[k-1];zmApply(true)}};
+ $("#zi").onclick=()=>{const k=ZS.indexOf(ZM);if(k<ZS.length-1){ZM=ZS[k+1];zmApply(true)}};
+ $("#zl").onclick=()=>{ZM=1;zmApply(false)};$("#zl").style.cursor="pointer";$("#zl").title="Reset zoom"}
+function keep(){document.querySelectorAll("#setup input[data-i]").forEach(e=>S.names[+e.dataset.i]=e.value);S.mins=Math.max(1,Math.min(60,+$("#mn").value||15));if($("#pk"))S.pat=readPat()}
+function run(){clearInterval(tick);tick=setInterval(()=>{if(S.phase!=="play"||!S.running||modal)return;S.left--;const c=$("#clock");if(c){c.textContent=fmt(S.left);c.className=S.left<=60?"low":""}save();if(S.left<=0)finish()},1000)}
+function finish(){S.phase="over";S.running=false;save();clearInterval(tick);const r=S.teams.map((t,i)=>({t,c:cnt(i)})).sort((a,b)=>b.c-a.c);
+ const top=r.filter(x=>x.c===r[0].c);
+ open(`<h2>${top.length>1?"It’s a tie!":esc(top[0].t.n)+" wins!"}</h2>
+ ${r.map(x=>`<div class="sc"><i class="dot" style="background:${x.t.c}"></i><span>${esc(x.t.n)}</span><strong>${x.c}</strong></div>`).join("")}
+ <div class="row"><button class="go" id="again">New game</button><button id="close">View map</button></div>`);
+ $("#again").onclick=()=>{close();S={phase:"setup",n:S.n,names:S.names,pat:S.pat,mins:S.mins};save();setup()};
+ $("#close").onclick=close;
+}
+function open(h){close();modal=document.createElement("div");modal.className="ov";modal.innerHTML=`<div class="md" role="dialog" aria-modal="true">${h}</div>`;document.body.appendChild(modal)}
+function close(){if(modal){modal.remove();modal=null}}
+function how(){open(`<h2>How to play</h2><ol class="how"><li>Each team picks a prefecture it wants to go to.<div class="ja">行きたい都道府県を決めます。</div></li>
+<li>Write a sentence about that prefecture using the pattern (${esc(PAT().k)}), and show it to the teacher.<div class="ja">決まった文型を使って、その県について文を書いて先生に見せます。</div></li>
+<li>If it’s OK, the prefecture gets your team’s color.<div class="ja">OKなら、チームカラーに塗れます。</div></li>
+<li>To take another team’s prefecture, write a sentence, then play janken. Win: you take it. Lose: they take one of yours.<div class="ja">取りたい県はじゃんけんで挑戦！負けたら相手があなたの県を1つ獲得。</div></li>
+<li>Get as many prefectures as you can before time runs out. If all 47 are taken, everyone must challenge.<div class="ja">時間内にできるだけ多く！全部取られたら全員が挑戦。</div></li>
+<li>The team with the most prefectures wins.<div class="ja">一番多いチームの勝ち！</div></li></ol>
+${PAT().ex?`<div class="hint">Example: ${esc(PAT().ex)}</div>`:""}
+<div class="hint">Write as many sentences as you can. When one is right, the teacher taps the prefecture you want.</div><div class="hint">Team roles: writer 書く人 · researcher 調べる人 (×2) · deliverer 配達人</div>
+<button class="go" id="x">Got it</button>`);$("#x").onclick=close}
+function teamChips(ex,sel){S.went=S.went||[];S.hands=S.hands||[];const el=i=>i!==ex,any=S.teams.some((t,i)=>el(i));return `<div class="chips">${S.teams.map((t,i)=>i===ex?"":`<button class="chip${sel===i?" sel":""}" data-t="${i}" ${el(i)?"":"disabled"} style="background:${t.c};color:#120a26;${el(i)?"":"opacity:.35;cursor:not-allowed"}">${esc(t.n)}</button>`).join("")}</div>${any?"":'<div class="hint">No team can go right now. Close this and press Next round.</div>'}`}
+function pick(i){
+ if(S.phase!=="play"||!S.running)return;
+ const p=P[i],o=S.owner[i];
+ open(`<h2>${p.en}</h2><div class="ja">${o>=0?"Owned by "+esc(S.teams[o].n)+" — which team is challenging?":"Free — which team gets it?"}</div>${teamChips(o,-1)}<div class="row"><button id="no">Cancel</button></div>`);
+ modal.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;if(o<0)take(i,t,"");else janken(i,t,"")});
+ $("#no").onclick=close}
+
+function ev(t){S.log.push(t);if(S.log.length>40)S.log.shift()}
+function done(){}
+function take(i,team,s){S.owner[i]=team;S.sent[i]=s;last=i;ev(`${S.teams[team].n} claimed ${P[i].en}`);done(team);close();save();render()}
+function janken(i,ch,s){const d=S.owner[i];
+ open(`<h2>Janken!</h2><div style="font-size:2.4rem">✊ ✌️ ✋</div>
+ <p><b>${esc(S.teams[ch].n)}</b> vs <b>${esc(S.teams[d].n)}</b> for ${P[i].en}</p>
+ <div class="row"><button class="go" id="w">${esc(S.teams[ch].n)} won</button><button class="no" id="l">${esc(S.teams[d].n)} won</button></div>`);
+ $("#w").onclick=()=>{S.owner[i]=ch;S.sent[i]=s;last=i;ev(`${S.teams[ch].n} took ${P[i].en} from ${S.teams[d].n}`);done(ch);close();save();render()};
+ $("#l").onclick=()=>{const mine=S.owner.map((o,k)=>o===ch?k:-1).filter(k=>k>=0);
+  if(!mine.length){ev(`${S.teams[ch].n} lost the janken for ${P[i].en} (nothing to give)`);done(ch);close();save();render();return}
+  open(`<h2>${esc(S.teams[d].n)} picks a prefecture</h2><div class="hint">Choose one of ${esc(S.teams[ch].n)}’s prefectures to take.</div>
+  <div class="chips">${mine.map(k=>`<button class="chip" data-k="${k}" style="background:${S.teams[ch].c};color:#120a26">${P[k].en}</button>`).join("")}</div>`);
+  modal.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.owner[k]=d;last=k;ev(`${S.teams[d].n} won the janken and took ${P[k].en} from ${S.teams[ch].n}`);done(ch);close();save();render()})}
+}
+if(S.phase==="play"){render();run()}else if(S.phase==="over"){S.phase="setup";setup()}else setup();
+</script>
+</body>
+</html>

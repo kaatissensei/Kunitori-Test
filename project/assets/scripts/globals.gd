@@ -55,15 +55,19 @@ func _ready() -> void:
 	set_divisions()
 	scores.resize(max_teams)
 	scores.fill(0)
-	div_colors.resize(divisions.size())
-	div_colors.fill(0)
 	num_attacks.resize(max_teams)
 	num_attacks.fill(0)
 	num_battles.resize(max_teams)
 	num_battles.fill(0)
 	num_battles_won.resize(max_teams)
 	num_battles_won.fill(0)
+	resize_div_arrays()
 	set_map_options()
+	
+func resize_div_arrays():
+	div_colors.resize(divisions.size())
+	div_colors.fill(0)
+
 
 func set_num_teams(new_num_teams):
 	num_teams = new_num_teams
@@ -108,6 +112,7 @@ func set_divisions(map_name: String = "Japan"):
 	divisions.clear()
 	divisions.assign(new_div)
 	num_divisions = divisions.size()
+	resize_div_arrays()
 
 #Select a division to be taken/colored
 func select_division(division :Node):
@@ -127,9 +132,6 @@ func get_bbColor(team_num: int):
 	else:
 		return "[color=%s]%s[/color]" % [team_color_hex, team_color]
 
-func set_map_options():
-	map_options = ["Japan", "World", "US"]
-
 func pause():
 	return !paused
 
@@ -137,3 +139,8 @@ func fullscreen():
 	var mode := DisplayServer.window_get_mode()
 	var is_window: bool = mode != DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_window else DisplayServer.WINDOW_MODE_WINDOWED)
+
+###Add custom Maps here
+#This will add them to the Map Options menu
+func set_map_options():
+	map_options = ["Japan", "World", "US"]

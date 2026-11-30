@@ -158,6 +158,12 @@ func _switch_maps(new_map_name: String):
 		var file_path = map_folder + "%sMap.tres" % new_map_name
 		var new_map : Map = load(file_path)
 		Main.current_map = new_map
+		
+		#Set map position, etc.
+		%MapBG.position = new_map.map_position
+		%MapBG.rotation = new_map.map_rotation
+		%MapBG.scale = Vector2.ONE * new_map.map_scale
+		
 		#Set map backgrounds
 		if new_map.ROUTES:
 			%MapBG/Routes.texture = load(new_map.ROUTES)

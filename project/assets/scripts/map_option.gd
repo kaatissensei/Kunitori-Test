@@ -7,6 +7,7 @@ var rainbow_mat : Material = preload("res://RainbowShaderMat.tres")
  
 
 func load_map_option(new_name : String) -> void:
+	print("Loading %s" % new_name)
 	map_name = new_name
 	$VBox/MapLabel.text = map_name
 	texture_file_path = "res://maps/%s/%s_map.png" % [map_name, map_name]
