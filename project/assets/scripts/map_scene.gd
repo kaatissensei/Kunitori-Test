@@ -17,7 +17,7 @@ var defender_num : int = 0
 
 func _ready() -> void:
 	Main.ROOT = self
-	Main.current_map = load("res://maps/Japan/Japan_Map.tres")
+	Main.current_map = load("res://maps/Japan/JapanMap.tres")
 	#Set up color wheel
 	COLOR_WHEEL.change_color.connect(change_color)
 	COLOR_WHEEL.visible = false
@@ -155,7 +155,7 @@ func _switch_maps(new_map_name: String):
 	if (!is_japan):
 		#Get map object
 		Main.current_map_name = new_map_name
-		var file_path = map_folder + "%s_Map.tres" % new_map_name
+		var file_path = map_folder + "%sMap.tres" % new_map_name
 		var new_map : Map = load(file_path)
 		Main.current_map = new_map
 		#Set map backgrounds
