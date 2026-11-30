@@ -28,9 +28,9 @@
 [ext_resource type="Material" uid="uid://cnwgxrrfii1se" path="res://RainbowShaderMat.tres" id="26_1fnan"]
 [ext_resource type="Theme" uid="uid://bvhrtd3sb0fo5" path="res://MainMenu.tres" id="27_5gl58"]
 [ext_resource type="PackedScene" uid="uid://dcf2mngk6o3eb" path="res://color_picker_wheel.tscn" id="28_5gl58"]
-[ext_resource type="Texture2D" uid="uid://orgxlwg07klr" path="res://maps/World/World_Map.png" id="29_nvpdb"]
+[ext_resource type="Texture2D" uid="uid://orgxlwg07klr" path="res://maps/World/World_map.png" id="29_nvpdb"]
 [ext_resource type="Theme" uid="uid://dpi2juxwmdh7f" path="res://MapOption.tres" id="30_1fnan"]
-[ext_resource type="Script" uid="uid://032bdctr1edu" path="res://map_options_menu.gd" id="30_37uxb"]
+[ext_resource type="Script" uid="uid://032bdctr1edu" path="res://assets/scripts/map_options_menu.gd" id="30_37uxb"]
 [ext_resource type="Shader" uid="uid://bdj5ye1u83eib" path="res://rainbow.gdshader" id="30_nv4qw"]
 [ext_resource type="Texture2D" uid="uid://c6clsipe4hf7c" path="res://assets/WhiteBase_new.png" id="31_37uxb"]
 
