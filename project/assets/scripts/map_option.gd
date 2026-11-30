@@ -3,10 +3,8 @@ extends Control
 #Will I ever need variables?
 var map_name : String
 var texture_file_path : String
-var rainbow_mat : Material
-
-func _ready() -> void:
-	rainbow_mat = load("res://RainbowShaderMat.tres")
+var rainbow_mat : Material = preload("res://RainbowShaderMat.tres")
+ 
 
 func load_map_option(new_name : String) -> void:
 	map_name = new_name
@@ -16,7 +14,10 @@ func load_map_option(new_name : String) -> void:
 		$VBox/MapImage.texture = load(texture_file_path)
 		$VBox/MapImage.material = rainbow_mat
 		$VBox/MapImage.material.set_shader_parameter("angle", 242.0)
-	self.pressed.connect(Main.ROOT._switch_maps.bind(map_name))
+	if (map_name == "Japan"):
+		self.pressed.connect(Main.ROOT._start_game)
+	else:
+		self.pressed.connect(Main.ROOT._switch_maps.bind(map_name))
 
 func _choose_map() -> void:
 	pass
