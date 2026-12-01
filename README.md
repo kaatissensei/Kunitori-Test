@@ -1,4 +1,6 @@
 # How to Make a Kunitori Map
+Sorry to anyone who forked the original. Future expansions were an afterthought. But I have reorganized everything to make it easier and minimized the number of things that need to be changed. 99% will be done in the maps folder. The only code that needs to be changed is a single array in the globals script that lists working maps.
+
 ### Finding a Map
 - First, find an image of your map. I recommend an SVG from Wikipedia Commons as they have each state/prefecture/other division in different Photoshop layers.
 - Open the file in a photo editor (I recommend Photopea.com if you don’t have one), and make the canvas size 1920x1080. All images must be the same size.
